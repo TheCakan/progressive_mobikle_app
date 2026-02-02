@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Offline Session-based Work Logger - Track your work sessions with context">
+    <meta name="author" content="Emre Cakan">
+    <meta name="theme-color" content="#2196F3">
+    <title>Work Session Logger</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Offline Banner -->
+    <div id="offline-banner" class="offline-banner hidden">
+        <span>⚠️ You are offline. All data is saved locally.</span>
+    </div>
+
+    <!-- Install Prompt Banner -->
+    <div id="install-banner" class="install-banner hidden">
+        <span>Install this app for a better experience</span>
+        <button id="install-btn" class="install-btn">Install</button>
+        <button id="dismiss-install" class="dismiss-btn">×</button>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="app" class="app-container">
+        <!-- Navigation -->
+        <nav class="nav-bar">
+            <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+            <button class="nav-btn" data-view="history">History</button>
+        </nav>
+
+        <!-- Dashboard View -->
+        <div id="dashboard-view" class="view active">
+            <header class="view-header">
+                <h1>Work Session Logger</h1>
+                <div class="status-indicator">
+                    <span id="online-status" class="status-badge online">Online</span>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                <!-- Active Session Card -->
+                <div id="active-session-card" class="session-card hidden">
+                    <h2>Active Session</h2>
+                    <div id="active-session-info"></div>
+                    <button id="view-active-session" class="btn btn-primary">View Session</button>
+                </div>
+
+                <!-- Start Session Button -->
+                <button id="start-session-btn" class="btn btn-primary btn-large">
+                    <span class="btn-icon">▶</span>
+                    Start New Session
+                </button>
+
+                <!-- Recent Sessions -->
+                <section class="recent-sessions">
+                    <h2>Recent Sessions</h2>
+                    <div id="recent-sessions-list" class="sessions-list"></div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Active Session View -->
+        <div id="active-session-view" class="view">
+            <header class="view-header">
+                <button id="back-to-dashboard" class="back-btn">← Back</button>
+                <h1>Active Session</h1>
+            </header>
+
+            <div class="session-content">
+                <div class="timer-display">
+                    <div id="timer" class="timer">00:00:00</div>
+                    <div id="session-start-time" class="session-time"></div>
+                </div>
+
+                <div class="session-info">
+                    <div class="info-item">
+                        <span class="info-label">Location:</span>
+                        <span id="session-location" class="info-value">Capturing...</span>
+                    </div>
+                </div>
+
+                <button id="end-session-btn" class="btn btn-danger btn-large">
+                    End Session
+                </button>
+            </div>
+        </div>
+
+        <!-- End Session View -->
+        <div id="end-session-view" class="view">
+            <header class="view-header">
+                <h1>End Session</h1>
+            </header>
+
+            <div class="end-session-content">
+                <div class="session-summary">
+                    <div class="summary-item">
+                        <span class="summary-label">Duration:</span>
+                        <span id="final-duration" class="summary-value"></span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Location:</span>
+                        <span id="final-location" class="summary-value"></span>
+                    </div>
+                </div>
+
+                <form id="end-session-form" class="end-session-form">
+                    <div class="form-group">
+                        <label for="session-description">What did you work on?</label>
+                        <textarea 
+                            id="session-description" 
+                            class="form-input" 
+                            rows="4" 
+                            placeholder="Describe what you worked on during this session..."
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="session-photo">Capture Working Environment</label>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <input 
+                                type="file" 
+                                id="session-photo" 
+                                class="form-input"
+                                accept="image/*" 
+                                capture="environment"
+                                style="flex: 1; min-width: 200px;"
+                            >
+                            <button 
+                                type="button" 
+                                id="webcam-btn" 
+                                class="btn btn-secondary"
+                                style="white-space: nowrap;"
+                            >
+                                📷 Use Webcam
+                            </button>
+                        </div>
+                        <div id="photo-preview" class="photo-preview hidden">
+                            <img id="preview-image" src="" alt="Preview">
+                            <button type="button" id="remove-photo" class="btn btn-secondary">Remove Photo</button>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-large">Save Session</button>
+                        <button type="button" id="cancel-end-session" class="btn btn-secondary">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- History View -->
+        <div id="history-view" class="view">
+            <header class="view-header">
+                <h1>Session History</h1>
+                <div class="sync-status">
+                    <span id="sync-indicator" class="sync-badge">Synced</span>
+                </div>
+            </header>
+
+            <div class="history-content">
+                <div id="sessions-list" class="sessions-list"></div>
+                <div id="empty-history" class="empty-state hidden">
+                    <p>No sessions yet. Start your first session from the Dashboard!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Session Detail Modal -->
+    <div id="session-modal" class="modal hidden">
+        <div class="modal-content">
+            <button class="modal-close" id="close-modal">×</button>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/geolocation.js"></script>
+    <script src="js/camera.js"></script>
+    <script src="js/sync.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
+

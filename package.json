@@ -1,0 +1,13 @@
+{
+  "name": "work-logger-pwa",
+  "version": "1.0.0",
+  "description": "Work Logger PWA - Offline Session-based Work Logger",
+  "scripts": {
+    "start": "python3 start-https.py",
+    "http": "python3 -m http.server 8000 --bind 0.0.0.0"
+  },
+  "keywords": ["pwa", "work-logger"],
+  "author": "Emre Cakan (Student ID: 47828)",
+  "license": "MIT"
+}
+
